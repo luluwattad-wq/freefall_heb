@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משימת אסטרואיד: המגן האחרון - מרכז פיקוד</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            margin: 0;
+            padding: 0;
+            /* רקע חלל עובד ישירות מהאינטרנט */
+            background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #00ff00;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+        }
+
+        #game-container {
+            background-color: rgba(10, 20, 10, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8), inset 0 0 10px rgba(0, 255, 0, 0.4);
+            border: 2px solid #00aa00;
+            max-width: 650px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #00ff00;
+            font-size: 32px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #00aa00;
+            padding-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h2, h3 {
+            color: #00cc00;
+            margin-top: 25px;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #e0ffe0;
+        }
+
+        input[type="text"] {
+            padding: 12px 15px;
+            border-radius: 5px;
+            border: 1px solid #00aa00;
+            margin-bottom: 15px;
+            background-color: rgba(20, 40, 20, 0.7);
+            color: #00ff00;
+            font-size: 18px;
+            width: 80%;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.3);
+            text-align: center;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.6);
+        }
+
+        button {
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid #00cc00;
+            background: linear-gradient(145deg, #004400, #001100);
+            color: #00ff00;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px #006600, 0 8px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #006600, #001100);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #006600, 0 3px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        #timer {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff3333;
+            margin-top: 20px;
+            text-shadow: 0 0 10px rgba(255, 50, 50, 0.6);
+            border: 1px solid #ff0000;
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        #error-message {
+            color: #ff3333;
+            margin-top: 15px;
+            font-weight: bold;
+            height: 20px;
+        }
+
+        #final-score {
+            font-size: 24px;
+            color: #ffff00;
+            margin-top: 25px;
+            border-top: 2px solid #ffff00;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="start-screen">
+            <h1>משימת אסטרואיד: המגן האחרון</h1>
+            <p>אסטרואיד ענק עושה את דרכו לכדור הארץ! אתם צוות המדענים בבסיס השיגור "אופק". עליכם להפעיל את מערכות הטילים, לחשב מסלולי יירוט ולשגר את הטיל בזמן המדויק. כל טעות בחישוב תגרום להחטאה – והעולם סומך עליכם!</p>
+            <p style="color: #ffff00; font-weight: bold;">**הנחיות:** השתמשו ב- g = 10 m/s². הזניחו את התנגדות האוויר.</p>
+            <h3>הזינו את שם הצוות שלכם כדי להיכנס לממשק הפיקוד:</h3>
+            <input type="text" id="team-name" placeholder="שם הצוות">
+            <button onclick="startGame()">הפעל ממשק</button>
+        </div>
+
+        <div id="stage1-screen" style="display: none;">
+            <h2>סטטוס: שלב 1 - הפעלת גנרטורים</h2>
+            <p>הגנרטורים של בסיס השיגור כבו. כדי להחזיר את החשמל, עליכם להזין את נתוני הנפילה הבסיסיים.</p>
+            <p>1. כדור נופל חופשית ממנוחה. מה תהיה מהירותו (ב- m/s) לאחר 4 שניות?</p>
+            <p>2. גוף משוחרר ממנוחה ועובר מרחק של 20 מטרים. כמה זמן (בשניות) ארכה הנפילה?</p>
+            <p>3. מהו גודל התאוצה של גוף שנזרק **כלפי מעלה** בשיא הגובה שלו? (ביחידות m/s²).</p>
+            <input type="text" id="code1" placeholder="הקוד בן 3 ספרות (ברצף)">
+            <button onclick="checkCode(1)">בדוק</button>
+        </div>
+
+        <div id="stage2-screen" style="display: none;">
+            <h2>סטטוס: שלב 2 - פתיחת סילו השיגור</h2>
+            <p>דלתות הפלדה של סילו השיגור תקועות. עליכם לחשב את עומק הסילו כדי לכייל את המנועים.</p>
+            <p>1. בורג נפל מראש הסילו והגיע לקרקעית תוך 6 שניות. מה גובה הסילו במטרים?</p>
+            <p>2. אבן נזרקה למטה במהירות התחלתית של 15 m/s. מה תהיה מהירותה כעבור 3 שניות?</p>
+            <p>3. גוף נפל מרחק של 125 מטרים. מה הייתה מהירותו הממוצעת לאורך כל הנפילה? (ב- m/s).</p>
+            <input type="text" id="code2" placeholder="הקוד בן 3 התשובות (ברצף)">
+            <button onclick="checkCode(2)">בדוק</button>
+        </div>
+
+        <div id="stage3-screen" style="display: none;">
+            <h2>סטטוס: שלב 3 - כיוול מערכת הניווט</h2>
+            <p>הטיל חייב לעבור את האטמוספירה. עליכם לחשב את עוצמת השיגור.</p>
+            <p>1. טיל דמה נורה אנכית למעלה במהירות 50 m/s. תוך כמה שניות הוא יגיע לשיא הגובה?</p>
+            <p>2. מהו הגובה המקסימלי (במטרים) אליו יגיע גוף שנזרק למעלה במהירות 30 m/s?</p>
+            <p>3. כדור נורה למעלה, הגיע לשיא הגובה וחזר לנקודת המוצא. סה"כ הזמן באוויר היה 8 שניות. מה הייתה מהירות המפגש שלו עם הקרקע? (גודל בלבד).</p>
+            <input type="text" id="code3" placeholder="הקוד בן 3 התשובות (ברצף)">
+            <button onclick="checkCode(3)">בדוק</button>
+        </div>
+
+        <div id="stage4-screen" style="display: none;">
+            <h2>סטטוס: שלב 4 - יירוט סופי</h2>
+            <p>זה הרגע המכריע. המטאור מתקרב, ואתם משגרים מיירט לקראתו.</p>
+            <p>1. בניין שגובהו 100 מ'. ברגע שמשחררים כדור ממנוחה מראש הבניין, נזרק כדור שני מהקרקע למעלה במהירות 50 m/s. אחרי כמה שניות הם ייפגשו?</p>
+            <p>2. באיזה גובה מעל פני הקרקע יתרחש המפגש?</p>
+            <p>3. גוף א' נזרק למטה במהירות 10 m/s מגובה מסוים. שנייה אחת לאחר מכן, גוף ב' משוחרר ממנוחה מאותו גובה. מה יהיה המרחק ביניהם (במטרים) בדיוק 3 שניות אחרי שגוף א' יצא לדרך?</p>
+            <input type="text" id="code4" placeholder="הקוד בן 3 התשובות (ברצף)">
+            <button onclick="checkCode(4)">בדוק</button>
+        </div>
+
+        <div id="victory-screen" style="display: none;">
+            <h1 style="color: #ffff00; border-color: #ffff00;">האסטרואיד הושמד!</h1>
+            <p>ביצוע מושלם! טיל היירוט שוגר בדיוק לפי החישובים שלכם ופגע במרכז האסטרואיד.</p>
+            <p>כדור הארץ בטוח בזכותכם.</p>
+            <p id="final-score"></p>
+        </div>
+
+        <p id="timer" style="display: none;"></p>
+        <p id="error-message"></p>
+    </div>
+
+    <audio id="music" src="background_music.mp3" loop></audio>
+
+    <script>
+        let startTime;
+        let timerInterval;
+
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const currentStageInput = document.querySelector('#game-container div[style*="display: block"] input[type="text"]:not(#team-name)');
+                if (currentStageInput) {
+                    const currentStageId = currentStageInput.id.replace('code', '');
+                    checkCode(parseInt(currentStageId));
+                } else if (document.getElementById('start-screen').style.display !== 'none') {
+                    startGame();
+                }
+            }
+        });
+
+        function startGame() {
+            const teamName = document.getElementById("team-name").value;
+            if (teamName.trim() === "") {
+                alert("אנא הזינו את שם הצוות כדי להיכנס לממשק!");
+                return;
+            }
+            localStorage.setItem("teamName", teamName);
+            startTime = Date.now();
+            
+            document.getElementById("timer").style.display = "inline-block";
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            document.getElementById("start-screen").style.display = "none";
+            document.getElementById("stage1-screen").style.display = "block";
+            
+            const music = document.getElementById("music");
+            music.volume = 0.5;
+            music.play().catch(error => {
+                console.log("Auto-play was prevented. Music will start on next interaction.");
+            });
+        }
+
+        function updateTimer() {
+            const currentTime = Date.now();
+            const elapsedMilliseconds = currentTime - startTime;
+            const seconds = Math.floor(elapsedMilliseconds / 1000) % 60;
+            const minutes = Math.floor(elapsedMilliseconds / 1000 / 60);
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById("timer").textContent = `זמן משימה: ${timeString}`;
+        }
+
+        function checkCode(stage) {
+            const codeInput = document.getElementById(`code${stage}`).value.trim();
+            if (codeInput === "") {
+                document.getElementById("error-message").textContent = "אנא הזן את קוד הפיקוד!";
+                return;
+            }
+            
+            let correctCodes = ["40210", "1804525", "54540", "28035"];
+            if (codeInput === correctCodes[stage - 1]) {
+                document.getElementById(`stage${stage}-screen`).style.display = "none";
+                document.getElementById("error-message").textContent = "";
+                
+                if (stage === 4) {
+                    clearInterval(timerInterval);
+                    document.getElementById("victory-screen").style.display = "block";
+                    const teamName = localStorage.getItem("teamName");
+                    const finalTime = document.getElementById("timer").textContent.split(": ")[1];
+                    document.getElementById("timer").style.display = "none";
+                    document.getElementById("final-score").textContent = `צוות ${teamName} השלים את המשימה בזמן ${finalTime}! האנושות מודה לכם.`;
+                } else {
+                    document.getElementById(`stage${stage + 1}-screen`).style.display = "block";
+                }
+            } else {
+                document.getElementById("error-message").textContent = "קוד פיקוד שגוי. מערכת ננעלת, נסו שוב.";
+            }
+        }
+    </script>
+</body>
+</html>
